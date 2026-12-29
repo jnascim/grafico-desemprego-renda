@@ -1,5 +1,5 @@
 """Grava a animação em MP4 usando o Google Chrome sem janela."""
-import http.server, os, pathlib, subprocess, sys, tempfile, threading
+import http.server, os, pathlib, shutil, subprocess, sys, tempfile, threading
 
 SAIDA = pathlib.Path(__file__).parent / "saida"
 HTML = (SAIDA / "desemprego_renda_brasil.html").read_bytes()
@@ -26,14 +26,15 @@ class Servidor(http.server.BaseHTTPRequestHandler):
 
 servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Servidor)
 threading.Thread(target=servidor.serve_forever, daemon=True).start()
-with tempfile.TemporaryDirectory() as perfil:
-    chrome = subprocess.Popen(
-        [CHROME, "--headless=new", f"--user-data-dir={perfil}", "--no-first-run",
-         "--window-size=1920,1400", "--autoplay-policy=no-user-gesture-required",
-         f"http://127.0.0.1:{servidor.server_port}/?auto=1"],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    ok = pronto.wait(150)
-    chrome.terminate()
-    chrome.wait()
+perfil = tempfile.mkdtemp()
+chrome = subprocess.Popen(
+    [CHROME, "--headless=new", f"--user-data-dir={perfil}", "--no-first-run",
+     "--window-size=1920,1400", "--autoplay-policy=no-user-gesture-required",
+     f"http://127.0.0.1:{servidor.server_port}/?auto=1"],
+    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+ok = pronto.wait(150)
+chrome.terminate()
+chrome.wait()
+shutil.rmtree(perfil, ignore_errors=True)  # o Chrome pode ainda estar gravando no perfil
 servidor.shutdown()
 sys.exit(0 if ok else "o Chrome não devolveu o vídeo em 150 s")

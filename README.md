@@ -3,6 +3,8 @@
 Gráfico animado com a taxa de desocupação (linha) e o rendimento médio real do
 trabalho (barras), com o presidente de cada período.
 
+![Desemprego e renda do trabalho no Brasil, 2012–2026](ilustracao.png)
+
 ## Como gerar
 
 Requer Python 3 (sem bibliotecas extras) e, para o vídeo, Google Chrome.
@@ -11,6 +13,7 @@ Requer Python 3 (sem bibliotecas extras) e, para o vídeo, Google Chrome.
 python3 buscar_dados.py
 python3 gerar.py
 python3 gravar_video.py
+python3 gerar_imagem.py
 ```
 
 Os arquivos saem em `saida/`.
