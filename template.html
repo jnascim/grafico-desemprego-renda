@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Desemprego e renda no Brasil, 2012–2026</title>
+<style>
+body{margin:0;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#191919}
+main{max-width:1600px;margin:0 auto;padding:12px}
+canvas{width:100%;height:auto;display:block}
+.c{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0}
+button,select{font:inherit;padding:6px 14px;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer}
+input[type=range]{flex:1;min-width:200px}
+table{border-collapse:collapse;font-size:14px;margin-top:8px}td,th{padding:3px 12px;border-bottom:1px solid #e7e7e7;text-align:right}
+</style></head><body><main>
+<canvas id="cv" width="1920" height="1080" role="img" aria-label="Animação trimestral da taxa de desocupação e do rendimento médio real no Brasil"></canvas>
+<div class="c"><button id="play">Pausar</button><button id="restart">Reiniciar</button>
+<input id="seek" type="range" min="0" step="0.01" value="0" aria-label="Trimestre">
+<select id="speed" aria-label="Velocidade"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button id="rec">Baixar vídeo</button></div>
+<details><summary>Ver tabela de dados</summary><table id="tb"></table></details>
+</main><script>
+const D=/*DATA*/, F=/*FOTOS*/;
+const P={Dilma:{n:'Dilma Rousseff',s:'Dilma',c:[243,215,190]},Temer:{n:'Michel Temer',s:'Temer',c:[250,145,125]},
+ Bolsonaro:{n:'Jair Bolsonaro',s:'Bolsonaro',c:[258,235,200]},Lula:{n:'Lula',s:'Lula',c:[245,200,165]}};
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),N=D.length;
+const BLUE='#257de0',ORANGE='#f47230',INK='#191919',INK2='#666',GRID='#e7e7e7';
+const X0=110,X1=1690,step=(X1-X0)/(N-1),x=i=>X0+i*step;
+const U0=215,U1=665,UM=18,yu=v=>U1-(U1-U0)*v/UM;
+const R0=755,R1=945,RM=5000,yr=v=>R1-(R1-R0)*v/RM;
+const nf=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function text(t,px,py,size,color=INK,align='left',weight=400){g.font=`${weight} ${size}px system-ui,-apple-system,sans-serif`;g.fillStyle=color;g.textAlign=align;g.fillText(t,px,py)}
+function line(a,b,c,d,color,w=1,dash=[]){g.beginPath();g.setLineDash(dash);g.moveTo(a,b);g.lineTo(c,d);g.strokeStyle=color;g.lineWidth=w;g.stroke();g.setLineDash([])}
+const kOf=k=>D.findIndex(r=>r.k===k),PA=kOf('202002'),PB=kOf('202202');
+const ext=(key,fn)=>{const v=fn(...D.map(r=>r[key]));return{v,i:D.map((r,k)=>r[key]===v?k:-1).filter(k=>k>=0)}};
+const UMAX=ext('u',Math.max),UMIN=ext('u',Math.min),RMAX=ext('r',Math.max),RMIN=ext('r',Math.min);
+function hatch(px,py,w,h,color,gap=12){if(w<=0||h<=0)return;g.save();g.beginPath();g.rect(px,py,w,h);g.clip();g.beginPath();
+ for(let o=px-h;o<px+w;o+=gap){g.moveTo(o,py+h);g.lineTo(o+h,py)}g.strokeStyle=color;g.lineWidth=1.5;g.stroke();g.restore()}
+function ring(px,py){g.beginPath();g.arc(px,py,9,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle=INK;g.lineWidth=3;g.stroke()}
+function draw(t){
+ t=Math.max(0,Math.min(N-1,t));const i=Math.floor(t),f=t-i,j=Math.min(N-1,i+1),cur=Math.round(t),d=D[cur];
+ g.fillStyle='#fff';g.fillRect(0,0,1920,1080);
+ text('Brasil: desemprego e renda do trabalho, 2012–2026',60,66,42,INK,'left',700);
+ text('PNAD Contínua (IBGE): trimestres civis e trimestre móvel set–nov/2026. Renda em reais de novembro de 2026.',60,104,24,INK2);
+ text(d.q,1860,66,42,INK,'right',700);text('Presidente: '+P[d.p].n,1860,104,24,INK2,'right');
+ const pa=x(PA)-step/2,pw=Math.min(x(PB)+step/2,x(t))-pa;
+ hatch(pa,U0,pw,U1-U0,'#dcdcdc');hatch(pa,R0,pw,R1-R0,'#dcdcdc');
+ if(pw>0){text('Pandemia',pa+10,U0+22,19,INK2,'left',600);text('Pandemia',pa+10,R0+16,17,INK2,'left',600)}
+ g.fillStyle=BLUE;g.fillRect(60,142,28,6);text('Taxa de desocupação (%)',100,153,24,INK,'left',600);
+ for(let v=0;v<=15;v+=5){line(X0-20,yu(v),X1+20,yu(v),GRID);text(v+'%',X0-32,yu(v)+7,20,INK2,'right')}
+ g.fillStyle=ORANGE;g.fillRect(60,710,18,18);text('Rendimento médio mensal real do trabalho (R$ de nov/2026)',90,727,24,INK,'left',600);
+ for(let v=0;v<=4000;v+=2000){line(X0-20,yr(v),X1+20,yr(v),GRID);text('R$ '+nf(v),X0-28,yr(v)+6,18,INK2,'right')}
+ D.forEach((r,k)=>{if(r.mov)text('set–nov*',x(k)+6,R1+54,17,INK2,'center');if(r.k.endsWith('01'))text(r.k.slice(0,4),x(k),R1+32,20,INK2,'center')});
+ // trocas de governo
+ D.forEach((r,k)=>{if(k>t)return;if(k===0||D[k-1].p!==r.p){const px=k?x(k)-step/2:X0-8;
+   if(k)line(px,U0-20,px,R1,'#b5b5b5',1.5,[5,6]);text(P[r.p].s,px+9,U0-4,20,INK2,'left',600)}});
+ // barras
+ const bw=step-6;
+ for(let k=0;k<=Math.min(N-1,Math.ceil(t));k++){const gr=Math.min(1,t-k+1);if(gr<=0)continue;
+   const top=R1-(R1-yr(D[k].r))*gr;g.fillStyle=k===cur?ORANGE:'#f9a77e';g.beginPath();g.roundRect(x(k)-bw/2,top,bw,R1-top,[4,4,0,0]);g.fill();
+   if(k>=PA&&k<=PB)hatch(x(k)-bw/2,top,bw,R1-top,'rgba(255,255,255,.75)',9);
+   if(D[k].mov){g.strokeStyle=INK;g.lineWidth=2;g.setLineDash([5,4]);g.strokeRect(x(k)-bw/2,top,bw,R1-top);g.setLineDash([])}}
+ // linha
+ const tx=x(t),uv=D[i].u+(D[j].u-D[i].u)*f,ty=yu(uv);
+ const last=N-2,si=Math.min(i,last);g.beginPath();for(let k=0;k<=si;k++)g[k?'lineTo':'moveTo'](x(k),yu(D[k].u));if(t<=last)g.lineTo(tx,ty);
+ g.strokeStyle=BLUE;g.lineWidth=5;g.lineJoin='round';g.lineCap='round';g.stroke();
+ if(t>last)line(x(last),yu(D[last].u),tx,ty,BLUE,4,[3,7]);
+ // extremos da série (aparecem quando a animação passa por eles)
+ const seen=k=>t>=k-.01;
+ const um=UMAX.i.filter(seen);um.forEach(k=>ring(x(k),yu(UMAX.v)));
+ if(um.length)text('máx. '+nf(UMAX.v,1)+'%',um.reduce((a,k)=>a+x(k),0)/um.length,yu(UMAX.v)-20,20,INK,'center',700);
+ UMIN.i.filter(seen).forEach(k=>{ring(x(k),yu(UMIN.v));if(k!==N-1)text('mín. '+nf(UMIN.v,1)+'%',x(k),yu(UMIN.v)+34,20,INK,'center',700)});
+ [[RMAX,'máx.'],[RMIN,'mín.']].forEach(([e,n])=>e.i.filter(seen).forEach(k=>{if(k===cur&&k===N-1)return;
+   line(x(k),yr(e.v)-2,x(k),yr(e.v)-14,INK,2);text(n+' R$ '+nf(e.v),x(k),yr(e.v)-20,20,INK,'center',700)}));
+ g.fillStyle=BLUE;g.beginPath();g.arc(tx,ty,8,0,7);g.fill();
+ // bolinha do presidente
+ const R=62,cx=tx+R+20,cy=Math.max(U0+R+22,Math.min(U1-R-45,ty)),p=P[d.p],im=imgs[d.p];
+ line(tx,ty,cx,cy,BLUE,3);
+ g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.fillStyle='#eee';g.fill();g.clip();
+ const[a,b,h]=p.c;g.drawImage(im,a-h,b-h,2*h,2*h,cx-R,cy-R,2*R,2*R);g.restore();
+ g.beginPath();g.arc(cx,cy,R,0,7);g.strokeStyle=BLUE;g.lineWidth=5;g.stroke();
+ g.font='700 20px system-ui,-apple-system,sans-serif';const w=g.measureText(p.n).width+22;
+ g.fillStyle=INK;g.beginPath();g.roundRect(cx-w/2,cy+R-6,w,32,16);g.fill();text(p.n,cx,cy+R+17,20,'#fff','center',700);
+ text(nf(d.u,1)+'%',cx,cy-R-14,36,INK,'center',700);
+ if(cur===N-1&&UMIN.i.includes(cur))text('mínima da série',cx,cy-R-52,20,INK,'center',700);
+ // valor da barra atual
+ const bx=x(cur),by=yr(d.r),lx=Math.max(tx+24,X0+20);
+ text('R$ '+nf(d.r),lx,by-14,32,INK,'left',700);
+ if(cur===N-1&&RMAX.i.includes(cur))text('máxima da série',lx,by+14,20,INK,'left',700);
+ text('Fontes: IBGE/SIDRA, tabelas 4099 e 6381 (desocupação), 6472 e 6390 (rendimento nominal habitual de todos os trabalhos) e 1737 (IPCA). Renda = nominal × IPCA nov/2026 ÷ IPCA médio do trimestre.',60,1022,17,INK2);
+ text('Presidente indicado: quem ocupou o cargo na maior parte do trimestre. Fotos (Wikimedia Commons, recortadas): R. Stuckert Filho/PR (atribuição); Beto Barata/PR, Isac Nóbrega/PR e Palácio do Planalto (CC BY 2.0).',60,1044,17,INK2);
+ text('* Trimestre móvel set–nov/2026 (tracejado): repete setembro, já contido no 3º tri. Rachurado: pandemia, do 2º tri 2020 ao 2º tri 2022 (emergência sanitária encerrada em maio/2022).',60,1066,17,INK2);
+}
+const imgs={};let t=0,playing=true,last=null,hold=0,speed=1,recorder=null;
+const QPS=2.4,HOLD=4,$=id=>document.getElementById(id);
+$('seek').max=N-1;
+$('tb').innerHTML='<tr><th>Trimestre</th><th>Presidente</th><th>Desocupação (%)</th><th>Renda nominal (R$)</th><th>Renda real, nov/2026 (R$)</th></tr>'+D.map(r=>`<tr><td>${r.q}</td><td>${P[r.p].n}</td><td>${nf(r.u,1)}</td><td>${nf(r.nom)}</td><td>${nf(r.r)}</td></tr>`).join('');
+function loop(ts){const dt=last===null?0:Math.min(.1,(ts-last)/1000);last=ts;
+ if(playing){if(t<N-1)t=Math.min(N-1,t+dt*QPS*speed);else{hold+=dt;if(recorder&&hold>=HOLD){recorder.stop();recorder=null;playing=false;$('play').textContent='Reproduzir'}}}
+ draw(t);$('seek').value=t;requestAnimationFrame(loop)}
+const reset=()=>{t=0;hold=0;playing=true;$('play').textContent='Pausar'};
+$('restart').onclick=reset;
+$('play').onclick=()=>{if(!playing&&t>=N-1)return reset();playing=!playing;$('play').textContent=playing?'Pausar':'Reproduzir'};
+$('seek').oninput=e=>{t=+e.target.value;playing=false;$('play').textContent='Reproduzir'};
+$('speed').onchange=e=>speed=+e.target.value;
+function record(done){const type=['video/mp4;codecs=avc1.640028','video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ reset();draw(0);const chunks=[];recorder=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6});
+ recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=()=>done(new Blob(chunks,{type}),type.includes('mp4')?'mp4':'webm');recorder.start(1000)}
+$('rec').onclick=()=>record((b,ext)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='desemprego_renda_brasil.'+ext;a.click()});
+Promise.all(Object.keys(F).map(k=>{imgs[k]=new Image();imgs[k].src=F[k];return imgs[k].decode()})).then(()=>{
+ const q=new URLSearchParams(location.search);
+ if(q.has('t')){playing=false;t=+q.get('t')}
+ requestAnimationFrame(loop);
+ if(q.has('auto'))record(b=>fetch('/video',{method:'POST',body:b}));
+});
+</script></body></html>
