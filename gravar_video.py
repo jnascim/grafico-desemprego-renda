@@ -2,7 +2,8 @@
 import http.server, os, pathlib, shutil, subprocess, sys, tempfile, threading
 
 SAIDA = pathlib.Path(__file__).parent / "saida"
-HTML = (SAIDA / "desemprego_renda_brasil.html").read_bytes()
+NOME = "desemprego_renda_brasil" + ("_story" if "story" in sys.argv[1:] else "")  # story = vertical 9:16
+HTML = (SAIDA / f"{NOME}.html").read_bytes()
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 pronto = threading.Event()
 
@@ -19,7 +20,7 @@ class Servidor(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         video = self.rfile.read(int(self.headers["Content-Length"]))
         extensao = "mp4" if video[4:8] == b"ftyp" else "webm"
-        (SAIDA / f"desemprego_renda_brasil.{extensao}").write_bytes(video)
+        (SAIDA / f"{NOME}.{extensao}").write_bytes(video)
         self.send_response(200)
         self.end_headers()
         pronto.set()

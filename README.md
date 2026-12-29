@@ -5,6 +5,8 @@ trabalho (barras), com o presidente de cada período.
 
 ![Desemprego e renda do trabalho no Brasil, 2012–2026](ilustracao.png)
 
+[Vídeo vertical 9:16, para story do Instagram](desemprego_renda_brasil_story.mp4)
+
 ## Como gerar
 
 Requer Python 3 (sem bibliotecas extras) e, para o vídeo, Google Chrome.
@@ -13,6 +15,7 @@ Requer Python 3 (sem bibliotecas extras) e, para o vídeo, Google Chrome.
 python3 buscar_dados.py
 python3 gerar.py
 python3 gravar_video.py
+python3 gravar_video.py story   # versão vertical 9:16 (Instagram)
 python3 gerar_imagem.py
 ```
 

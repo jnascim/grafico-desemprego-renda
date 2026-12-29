@@ -39,9 +39,10 @@ linhas.append({"q": "set–nov 2026", "k": "mov", "u": float(serie("m_desemp")["
 
 fotos = {n: "data:image/jpeg;base64," + base64.b64encode((RAIZ / "fotos" / f"{n.lower()}.jpg").read_bytes()).decode()
          for n in ["Dilma", "Temer", "Bolsonaro", "Lula"]}
-html = (RAIZ / "template.html").read_text()
-html = html.replace("/*DATA*/", json.dumps(linhas, ensure_ascii=False)).replace("/*FOTOS*/", json.dumps(fotos))
-(SAIDA / "desemprego_renda_brasil.html").write_text(html)
+for modelo, sufixo in [("template.html", ""), ("template_story.html", "_story")]:
+    html = (RAIZ / modelo).read_text()
+    html = html.replace("/*DATA*/", json.dumps(linhas, ensure_ascii=False)).replace("/*FOTOS*/", json.dumps(fotos))
+    (SAIDA / f"desemprego_renda_brasil{sufixo}.html").write_text(html)
 
 with open(SAIDA / "dados_desemprego_renda.csv", "w", newline="", encoding="utf-8-sig") as f:
     w = csv.writer(f, delimiter=";")
